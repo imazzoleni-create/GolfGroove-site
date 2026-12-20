@@ -1,0 +1,22 @@
+GolfGroove - sito v1 (20/12/2026)
+Pagina unica: index.html, con immagini (img), video del drone (video) e caratteri (fonts) inclusi.
+Nessun servizio esterno: i caratteri sono nel pacchetto (licenza SIL OFL nella cartella fonts).
+Dominio: www.golfgroove.it (file CNAME). golfgroove.it senza www porta allo stesso sito.
+
+PUBBLICAZIONE (circa 10 minuti)
+1. GitHub, account FinGroove: «New repository», nome GolfGroove-site, pubblico, senza README.
+2. Nella pagina vuota del repository: «uploading an existing file».
+   Apri la cartella GolfGroove-site dello zip e trascina TUTTO il suo contenuto (28 file, meno di 100).
+   Messaggio del commit: «Sito GolfGroove v1 (20/12/2026)». Poi «Commit changes».
+3. Settings > Pages: Source «Deploy from a branch», branch main, cartella / (root). Save.
+4. Settings > Pages > Custom domain: www.golfgroove.it. Save.
+5. DNS di golfgroove.it, dal pannello dove hai comprato il dominio:
+   - record A per golfgroove.it (@): 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153
+   - record CNAME per www: lo stesso indirizzo .github.io usato per www.fingroove.it
+6. Quando GitHub dice che il DNS è corretto (da pochi minuti a qualche ora): spunta «Enforce HTTPS».
+7. Consigliato: in Settings dell'organizzazione GitHub > Pages, verifica il dominio golfgroove.it,
+   così nessun altro può usarlo su GitHub.
+
+golfgroove.com: quando c'è, si imposta un inoltro (redirect) a https://www.golfgroove.it dal pannello del dominio.
+
+AGGIORNAMENTI: si sostituisce index.html (o i file cambiati) nel repository; CNAME e .nojekyll restano.

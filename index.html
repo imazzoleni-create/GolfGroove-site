@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GolfGroove · Il circolo che fa giocare di più</title>
+<meta name="description" content="GolfGroove è la piattaforma di FinGroove per i circoli di golf: l'app dei soci, GolfPay, il saldo prepagato del circolo, e le gare con punti e premi. Più soci attivi, meno lavoro in segreteria.">
+<meta name="theme-color" content="#04120D">
+<meta property="og:title" content="GolfGroove · Il circolo che fa giocare di più">
+<meta property="og:description" content="L'app dei soci, il saldo del circolo e le gare in un'unica piattaforma. Di FinGroove.">
+<meta property="og:image" content="img/app-home.webp">
+<link rel="icon" href="img/favicon.png">
+<link rel="preload" href="fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/poppins-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/poppins-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/poppins-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/poppins-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2")}
+:root{
+  --bg:#04120D;--bg2:#082019;--deep:#0B2A20;--ink:#EEF6F1;--soft:#A3BCB0;--dim:#6E897C;
+  --fair:#2BB673;--fair2:#5FD39A;--sun:#FFD851;--fin:#01BFA8;--tech:#4DA8FF;--mar:#FD6741;
+  --line:rgba(163,188,176,.15);--glass:rgba(255,255,255,.045);--glass2:rgba(255,255,255,.075);
+  --r:22px;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{overflow-x:clip;background:var(--bg);color:var(--ink);font:400 17px/1.6 Poppins,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img,video{display:block;max-width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px;position:relative}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:2px solid var(--sun);outline-offset:3px;border-radius:8px}
+
+/* fondo: linee di dislivello + aurora + griglia */
+#topo{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.6}
+.aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(90px);opacity:.55;
+  background:radial-gradient(40% 35% at 15% 18%,rgba(43,182,115,.30),transparent 70%),
+  radial-gradient(32% 28% at 86% 14%,rgba(255,216,81,.14),transparent 70%),
+  radial-gradient(40% 35% at 72% 86%,rgba(1,191,168,.16),transparent 70%);
+  animation:drift 28s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(3%,-2%,0) rotate(5deg)}}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(70% 60% at 50% 30%,#000 30%,transparent 80%);opacity:.25}
+main,header,footer{position:relative;z-index:2}
+
+/* testata */
+header{position:fixed;top:14px;left:0;right:0;z-index:50}
+.nav{display:flex;align-items:center;gap:14px;padding:10px 12px;border:1px solid var(--line);border-radius:18px;
+  background:rgba(4,18,13,.62);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+.brand{flex:none;display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;letter-spacing:-.02em;white-space:nowrap}
+.brand img{width:34px;height:34px;border-radius:10px}
+.brand b{font-weight:600}.brand b span{color:var(--sun)}
+.links{flex:none;display:flex;gap:18px;font-size:14.5px;color:var(--soft);margin-left:8px}
+.links a{white-space:nowrap}.links a:hover{color:var(--ink)}
+.nav{position:relative;overflow:hidden}
+.hole{margin-left:auto;flex:none;display:flex;align-items:center;gap:7px;font:500 11px/1 var(--mono);color:var(--soft);letter-spacing:.08em;white-space:nowrap;padding:7px 9px;border-radius:9px;border:1px solid var(--line)}
+.hole .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:transparent}
+.hole .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--fair),var(--fin),var(--sun));transition:width .25s}
+.hole .flag{width:14px;height:14px;color:var(--sun)}
+.by{flex:none;display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--soft);white-space:nowrap}
+.by .fg{background:#fff;border-radius:9px;padding:5px 8px;display:flex}
+.by .fg img{height:18px;width:73px;max-width:none}
+.by:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:13px 22px;border-radius:14px;font-weight:600;font-size:16px;transition:transform .2s,box-shadow .2s,background .2s;cursor:pointer;border:0;font-family:inherit}
+.btn.p{background:linear-gradient(135deg,var(--fair2),var(--fair));color:#03140D;box-shadow:0 10px 30px -10px rgba(43,182,115,.75)}
+.btn.p:hover{transform:translateY(-2px);box-shadow:0 16px 40px -12px rgba(43,182,115,.95)}
+.btn.g{background:var(--glass);border:1px solid var(--line);color:var(--ink)}
+.btn.g:hover{background:var(--glass2)}
+.btn.f{background:linear-gradient(135deg,var(--fin),#00A0C8);color:#02121A}
+.nav .btn{min-height:40px;padding:9px 16px;font-size:14px;flex:none;white-space:nowrap}
+.nav .acc{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--soft);padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass);white-space:nowrap}
+.nav .acc:hover{color:var(--ink);background:var(--glass2)}
+.nav .acc .i{width:15px;height:15px}
+.nav .btn .sm{display:none}
+
+/* copertina */
+.hero{min-height:100vh;display:grid;grid-template-columns:1.02fr .98fr;gap:40px;align-items:center;padding:132px 0 56px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:500 12px/1 var(--mono);letter-spacing:.14em;color:var(--soft);
+  padding:9px 13px;border:1px solid var(--line);border-radius:99px;background:var(--glass)}
+.live{width:7px;height:7px;border-radius:50%;background:var(--fair);box-shadow:0 0 0 0 rgba(43,182,115,.6);animation:ping 2s infinite;flex:none}
+@keyframes ping{70%{box-shadow:0 0 0 9px rgba(43,182,115,0)}100%{box-shadow:0 0 0 0 rgba(43,182,115,0)}}
+h1{font-size:clamp(38px,4vw,58px);line-height:1.03;letter-spacing:-.035em;font-weight:600;margin:26px 0 22px}
+.grad{background:linear-gradient(100deg,var(--fair2) 0%,var(--fin) 38%,#B6E36B 66%,var(--sun) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:160% 100%;animation:sheen 8s ease-in-out infinite alternate}
+@keyframes sheen{to{background-position:100% 0}}
+.lead{font-size:19px;color:var(--soft);max-width:560px}
+.cta{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+.pilot{display:flex;align-items:center;gap:14px;margin-top:40px;padding:12px 16px 12px 12px;border-radius:16px;border:1px solid var(--line);background:var(--glass);max-width:520px}
+.pilot .crest{background:#fff;border-radius:12px;padding:6px;flex:none}
+.pilot .crest img{width:52px;height:44px;object-fit:contain}
+.pilot small{display:block;font:500 11px/1.3 var(--mono);letter-spacing:.14em;color:var(--fair2)}
+.pilot b{font-weight:500;font-size:16px}
+
+/* telefoni */
+.stage{position:relative;height:640px;width:100%;max-width:560px;justify-self:end}
+.phone{position:absolute;width:290px;aspect-ratio:390/844;border-radius:46px;padding:10px;background:linear-gradient(160deg,#1b2b24,#0a1410);
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 50px 90px -40px rgba(0,0,0,.95),0 0 0 1px rgba(0,0,0,.6) inset,0 0 90px -40px rgba(43,182,115,.55)}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:#0A281E}
+.phone .scr img,.phone .scr video{width:100%;height:100%;object-fit:cover}
+.phone .notch{position:absolute;top:18px;left:50%;width:84px;height:24px;margin-left:-42px;border-radius:20px;background:#000;z-index:3}
+.p-front{right:40px;top:0;z-index:2;animation:floaty 7s ease-in-out infinite}
+.p-back{right:250px;top:70px;width:250px;transform:rotate(-7deg);opacity:.92;z-index:1;animation:floaty2 8s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-10px)}}
+@keyframes floaty2{50%{transform:rotate(-7deg) translateY(8px)}}
+.hud{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;
+  background:linear-gradient(180deg,rgba(4,18,13,.55) 0%,transparent 22%,transparent 46%,rgba(4,18,13,.92) 78%)}
+.hud .k{font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--sun)}
+.hud .t{display:flex;align-items:flex-end;gap:10px;margin:6px 0 12px}
+.hud .t b{font-size:54px;line-height:.9;font-weight:600}
+.hud .t span{font-size:13px;color:var(--soft);line-height:1.3}.hud .t span em{display:block;font-style:normal;color:var(--ink);font-size:18px;font-weight:600}
+.dist{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dist div{border-radius:11px;background:rgba(18,58,45,.82);border:1px solid rgba(255,255,255,.08);padding:7px 8px;font-size:11px;color:var(--soft);display:flex;align-items:center;gap:6px}
+.dist div b{color:var(--ink);font-size:14px;font-weight:600}
+.dist div i{width:9px;height:9px;border-radius:50%;flex:none}
+.dist div.on{border-color:var(--sun);box-shadow:0 0 0 1px var(--sun) inset}
+.hud .top{position:absolute;top:50px;left:16px;right:16px;display:flex;justify-content:space-between}
+.tagm{font:500 10px/1 var(--mono);letter-spacing:.12em;padding:6px 8px;border-radius:7px;background:rgba(4,18,13,.6);border:1px solid rgba(255,255,255,.12);display:inline-flex;align-items:center;gap:6px}
+.chip{position:absolute;z-index:4;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;font-size:13.5px;white-space:nowrap;
+  background:rgba(8,32,25,.8);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 20px 40px -20px rgba(0,0,0,.85);animation:floaty 6s ease-in-out infinite}
+.chip small{display:block;font:500 10px/1.25 var(--mono);letter-spacing:.08em;color:var(--soft);text-transform:uppercase}
+.chip b{font-weight:600}
+.chip .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center}
+.chip .ic svg{width:17px;height:17px}
+.c1{top:7%;right:-3%}.c2{top:36%;left:2%;animation-delay:-2s}.c3{bottom:13%;left:6%;animation-delay:-4s}
+
+/* ticker */
+.ticker{border-block:1px solid var(--line);background:rgba(255,255,255,.02);overflow:hidden;padding:18px 0;position:relative;z-index:2}
+.ticker .row{display:flex;gap:48px;width:max-content;animation:tick 46s linear infinite;font:500 13px/1 var(--mono);letter-spacing:.16em;color:var(--soft)}
+.ticker span{display:flex;align-items:center;gap:48px}
+.ticker span:after{content:"";width:6px;height:6px;border-radius:50%;background:var(--dim)}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* sezioni */
+section{padding:120px 0}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.18em;color:var(--fair2);display:flex;align-items:center;gap:12px}
+.kicker:before{content:"";width:26px;height:1px;background:currentColor}
+h2{font-size:clamp(30px,3.5vw,48px);line-height:1.1;letter-spacing:-.03em;font-weight:600;margin:18px 0 16px;max-width:980px;text-wrap:balance}
+h2 em{font-style:normal;color:var(--soft)}
+.sub{color:var(--soft);max-width:640px;font-size:18px}
+
+/* 01 il circolo oggi */
+.pains{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:48px}
+.pain{padding:26px;border-radius:18px;border:1px solid var(--line);background:var(--glass)}
+.pain .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(253,103,65,.1);color:#FF9C82;margin-bottom:16px}
+.pain b{display:block;font-size:19px;font-weight:600;margin-bottom:6px}
+.pain span{font-size:16px;color:var(--soft)}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.side{border-radius:var(--r);padding:30px;border:1px solid var(--line);background:var(--glass)}
+.side.after{background:linear-gradient(180deg,rgba(43,182,115,.12),rgba(43,182,115,.03));border-color:rgba(43,182,115,.35)}
+.side .tag{font:500 11px/1 var(--mono);letter-spacing:.16em;color:var(--dim);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.side.after .tag{color:var(--fair2)}
+.side ul{list-style:none;display:grid;gap:14px}
+.side li{display:flex;gap:12px;align-items:flex-start;font-size:16.5px;color:var(--soft)}
+.side.after li{color:var(--ink)}
+.side li svg{width:18px;height:18px;margin-top:3px;color:var(--dim)}
+.side.after li svg{color:var(--fair2)}
+
+/* 02 tre parti */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px}
+.dim{position:relative;border-radius:var(--r);padding:30px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+  overflow:hidden;transition:transform .25s ease,border-color .3s;min-height:520px;display:flex;flex-direction:column}
+.dim:before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--c) 22%,transparent),transparent 60%);opacity:.9;pointer-events:none}
+.dim:hover{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.dim .tag{font:500 11px/1 var(--mono);letter-spacing:.16em;color:var(--c);display:flex;align-items:center;gap:8px}
+.dim .tag i{width:8px;height:8px;border-radius:2px;background:var(--c);box-shadow:0 0 12px var(--c)}
+.dim h3{font-size:30px;letter-spacing:-.02em;font-weight:600;margin:14px 0 8px;line-height:1.1}
+.dim p{color:var(--soft);font-size:16px}
+.dim ul{list-style:none;margin-top:auto;padding-top:22px;display:grid;gap:11px}
+.dim li{display:flex;gap:10px;align-items:flex-start;font-size:16px;color:#D3E4DA}
+.dim li svg{width:17px;height:17px;color:var(--c);margin-top:3px}
+.viz{height:170px;margin:22px 0 4px;position:relative}
+.cA{--c:var(--fair2)}.cP{--c:var(--fin)}.cG{--c:var(--sun)}
+/* viz app: mini telefono con tab */
+.mph{position:absolute;left:50%;top:0;width:118px;height:170px;margin-left:-59px;border-radius:22px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,#123A2D,#0A281E);overflow:hidden;box-shadow:0 20px 40px -20px rgba(43,182,115,.6)}
+.mph .row1{margin:14px 10px 0;height:44px;border-radius:10px;background:linear-gradient(135deg,#1F7A4D,#0E3B2E);padding:7px}
+.mph .row1 i{display:block;width:40%;height:5px;border-radius:3px;background:rgba(255,255,255,.4)}.mph .row1 b{display:block;margin-top:7px;width:62%;height:12px;border-radius:4px;background:#fff}
+.mph .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:8px 10px}
+.mph .tiles i{height:28px;border-radius:7px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06)}
+.mph .tiles i.on{background:rgba(200,245,90,.25);border-color:rgba(200,245,90,.5);animation:blinkt 3s infinite}
+@keyframes blinkt{50%{background:rgba(200,245,90,.08)}}
+.mph .bar{position:absolute;left:8px;right:8px;bottom:8px;height:20px;border-radius:9px;background:rgba(255,255,255,.07);display:flex;justify-content:space-around;align-items:center}
+.mph .bar i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.3)}.mph .bar i.q{width:14px;height:14px;border-radius:5px;background:#C8F55A}
+.pin{position:absolute;z-index:2;font:500 10px/1 var(--mono);letter-spacing:.08em;padding:6px 8px;border-radius:7px;background:rgba(43,182,115,.14);border:1px solid rgba(43,182,115,.4);color:var(--fair2);white-space:nowrap}
+/* viz GolfPay */
+.qrb{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px;border-radius:16px;background:#fff;padding:10px;box-shadow:0 20px 50px -20px rgba(1,191,168,.7)}
+.qrb svg{width:100%;height:100%}
+.wave{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px;border-radius:50%;border:1.5px solid var(--fin);opacity:0;animation:wave 3s ease-out infinite}
+.wave:nth-child(2){animation-delay:1s}.wave:nth-child(3){animation-delay:2s}
+@keyframes wave{0%{transform:scale(.7);opacity:.8}100%{transform:scale(3.6);opacity:0}}
+.okpay{position:absolute;right:4%;bottom:4%;font:500 11px/1 var(--mono);color:var(--fin);background:rgba(1,191,168,.12);border:1px solid rgba(1,191,168,.35);padding:7px 10px;border-radius:8px;letter-spacing:.06em}
+.bal{position:absolute;left:2%;top:6%;font:500 11px/1.4 var(--mono);color:var(--soft);letter-spacing:.06em}.bal b{display:block;font:600 22px Poppins;color:var(--ink);letter-spacing:-.01em}
+/* viz gare */
+.ringv{position:absolute;left:4%;top:50%;width:132px;height:132px;margin-top:-66px}
+.ringv svg{width:100%;height:100%}
+.ringv circle{fill:none;stroke-width:9}.ringv .bgc{stroke:rgba(255,255,255,.08)}
+.ringv .fgc{stroke:url(#gs);stroke-linecap:round;stroke-dasharray:327;stroke-dashoffset:327;transform:rotate(-90deg);transform-origin:50% 50%;animation:prog 5s ease-in-out infinite}
+@keyframes prog{0%{stroke-dashoffset:327}55%,85%{stroke-dashoffset:70}100%{stroke-dashoffset:327}}
+.ringv .lv{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:600;font-size:24px;line-height:1}
+.ringv .lv small{display:block;font:500 9px/1 var(--mono);letter-spacing:.14em;color:var(--soft);margin-bottom:5px}
+.holes{position:absolute;right:2%;top:50%;transform:translateY(-50%);display:grid;grid-template-columns:repeat(6,26px);gap:6px}
+.holes i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:500 10px/1 var(--mono);font-style:normal;color:var(--dim);background:rgba(255,255,255,.05);border:1px solid var(--line);animation:hw 9s infinite}
+@keyframes hw{0%,20%{color:var(--dim);background:rgba(255,255,255,.05)}26%,40%{color:#1A1404;background:var(--sun);border-color:transparent}46%,100%{color:var(--dim);background:rgba(255,255,255,.05)}}
+
+/* 03 giornata del socio */
+.day{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;margin-top:40px}
+.dsteps{display:grid;gap:14px}
+.dstep{display:flex;gap:18px;padding:20px 22px;border-radius:18px;border:1px solid var(--line);background:var(--glass);cursor:pointer;transition:.4s;text-align:left;color:inherit;font:inherit;width:100%}
+.dstep .n{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font:600 17px Poppins;border:1.5px solid var(--line);background:var(--bg2);transition:.4s}
+.dstep b{display:block;font-size:19px;font-weight:600}
+.dstep span{display:block;font-size:16px;color:var(--soft);margin-top:4px}
+.dstep .st{font:500 10px/1 var(--mono);letter-spacing:.12em;color:var(--dim);margin-top:10px;display:block}
+.dstep.on{border-color:rgba(43,182,115,.55);background:rgba(43,182,115,.09)}
+.dstep.on .n{background:var(--fair);border-color:var(--fair);color:#03140D;box-shadow:0 0 30px -4px var(--fair)}
+.dstep.on .st{color:var(--fair2)}
+.dayph{position:relative;height:660px}
+.dayph .phone{left:50%;margin-left:-155px;width:310px;top:0}
+.dayph .phone .scr img{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+.dayph .phone .scr img.on{opacity:1}
+
+/* 04 il campo */
+.course{display:grid;grid-template-columns:.95fr 1.05fr;gap:50px;align-items:center;margin-top:40px}
+.cstage{position:relative;height:620px}
+.cstage .phone{width:250px}
+.cs1{left:0;top:40px;transform:rotate(-4deg)}.cs2{left:190px;top:0;z-index:2}.cs3{left:380px;top:70px;transform:rotate(4deg)}
+.feat{display:grid;gap:12px;margin-top:30px}
+.ft{display:flex;gap:16px;padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:var(--glass)}
+.ft .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(255,216,81,.1);color:var(--sun);flex:none}
+.ft b{display:block;font-weight:600;font-size:18px}.ft span{font-size:16px;color:var(--soft)}
+
+/* 05 segreteria */
+.office{display:grid;grid-template-columns:1.3fr .7fr;gap:18px;margin-top:56px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.role{padding:26px;border-radius:18px;border:1px solid var(--line);background:var(--glass);display:flex;flex-direction:column;gap:8px}
+.role .tag{font:500 11px/1 var(--mono);letter-spacing:.14em;color:var(--c)}
+.role b{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.role span{font-size:16px;color:var(--soft)}
+.role .st{margin-top:auto;padding-top:10px;font:500 10.5px/1 var(--mono);letter-spacing:.1em;color:var(--c);display:flex;align-items:center;gap:7px}
+.offph{position:relative;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01));min-height:560px;overflow:hidden}
+.offph .phone{left:50%;margin-left:-130px;width:260px;top:36px}
+.offph .note{position:absolute;left:16px;right:16px;bottom:16px;z-index:3;font-size:15px;color:var(--soft);padding:12px 14px;border-radius:14px;background:rgba(4,18,13,.85);border:1px solid var(--line)}
+.offph .note b{color:var(--ink);font-weight:600}
+
+/* 06 presidi */
+.princ{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:48px}
+.pr{padding:26px;border-radius:18px;border:1px solid var(--line);background:var(--glass)}
+.pr .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.06);margin-bottom:16px;color:var(--c)}
+.pr b{display:block;font-size:18px;font-weight:600;margin-bottom:6px}
+.pr span{font-size:16px;color:var(--soft)}
+
+/* 07 come lavoriamo */
+.track{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:56px;padding-top:6px}
+.tl{position:absolute;left:30px;right:calc(25% - 6px);top:33px;height:2px;background:rgba(163,188,176,.16);border-radius:2px}
+.tl i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,var(--fair),var(--fin),var(--sun),var(--mar));transition:width 1s cubic-bezier(.6,0,.2,1)}
+.st2{position:relative;padding:0 6px}.st2 .n{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:600 18px Poppins;background:var(--bg2);border:1.5px solid var(--line);transition:.5s;position:relative;z-index:1}
+.st2.key .n{border-style:dashed}
+.st2.on .n{background:var(--nc);border-color:var(--nc);color:#04121A;box-shadow:0 0 30px -4px var(--nc)}
+.st2 b{display:block;font-size:20px;font-weight:600;margin-top:18px}.st2 span{display:block;color:var(--soft);font-size:16px;margin-top:6px;max-width:260px}
+.case{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:56px}
+.cs{border-radius:var(--r);padding:32px;border:1px solid var(--line);background:var(--glass);position:relative;overflow:hidden}
+.cs .tag{font:500 11px/1 var(--mono);letter-spacing:.16em;color:var(--fair2)}
+.cs h3{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin:12px 0 10px}
+.cs p{color:var(--soft);font-size:16.5px}
+.cs .crest{display:inline-flex;background:#fff;border-radius:16px;padding:10px 14px;margin-bottom:18px}
+.cs .crest img{height:72px;width:auto}
+.cs.prop{background:radial-gradient(70% 90% at 100% 0%,rgba(255,216,81,.12),transparent 70%),var(--glass)}
+.cs.prop .tag{color:var(--sun)}
+.chap{display:grid;gap:8px;margin:20px 0 22px}
+.chap div{display:flex;align-items:center;gap:12px;font-size:16px;color:#D3E4DA}
+.chap em{font:500 11px/1 var(--mono);font-style:normal;color:var(--sun);width:34px;letter-spacing:.06em}
+.chap .pg{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;max-width:120px;margin-left:auto}
+.chap .pg i{display:block;height:100%;background:var(--sun);width:0;transition:width 1.2s}
+.cs .pv{font-size:16px;color:var(--dim);margin-top:16px}
+.cs .pv b{color:var(--soft);font-weight:500}
+
+/* 08 non solo golf */
+.comm{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px}
+.tile{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;padding:0 30px 30px;background:rgba(255,255,255,.025)}
+.tile .art{height:210px;margin:0 -30px 24px;border-bottom:1px solid var(--line);position:relative}
+.tile .art svg{width:100%;height:100%;display:block}
+.tile .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(4,18,13,.55))}
+.tile .tag{font:500 11px/1 var(--mono);letter-spacing:.16em;color:var(--c);margin-bottom:12px}
+.tile h3{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.12;margin-bottom:10px}
+.tile p{color:var(--soft);font-size:16px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pills span{font-size:14px;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#D8E8DF}
+.more{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:22px;padding:22px 26px;border-radius:18px;border:1px solid var(--line);background:var(--glass)}
+.more span{color:var(--soft);font-size:16.5px;max-width:720px}
+
+/* chiusura */
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;padding:56px;border-radius:30px;border:1px solid var(--line);
+  background:radial-gradient(60% 80% at 0% 0%,rgba(43,182,115,.16),transparent 70%),radial-gradient(50% 60% at 100% 100%,rgba(255,216,81,.08),transparent 70%),rgba(255,255,255,.025)}
+.contact .cards{display:grid;gap:12px;margin-top:28px}
+.ci{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:16px;background:var(--glass);border:1px solid var(--line)}
+.ci .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(43,182,115,.12);color:var(--fair2);flex:none}
+.ci small{display:block;font:500 10px var(--mono);letter-spacing:.14em;color:var(--soft)}.ci b{font-weight:500;font-size:16px}
+.ci:hover{background:var(--glass2)}
+form{display:grid;gap:14px;padding:28px;border-radius:22px;border:1px solid var(--line);background:rgba(4,18,13,.55)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:grid;gap:7px;font:500 11px/1 var(--mono);letter-spacing:.12em;color:var(--soft);text-transform:uppercase}
+input,select,textarea{font:400 16px/1.4 Poppins,system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:13px 14px;min-height:48px;width:100%;letter-spacing:0;text-transform:none}
+textarea{min-height:96px;resize:vertical}
+select option{background:#082019;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--fair);box-shadow:0 0 0 3px rgba(43,182,115,.2)}
+.fnote{font-size:16px;color:var(--dim)}
+.sent{display:none;font-size:15.5px;color:var(--fair2)}
+
+footer{border-top:1px solid var(--line);padding:40px 0 48px;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.eco{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;font:500 12px/1 var(--mono);letter-spacing:.1em;color:var(--soft);text-transform:uppercase}
+.eco span{display:flex;align-items:center;gap:7px}.eco i{width:8px;height:8px;border-radius:2px}.eco b{color:var(--dim);font-weight:500}
+.eco .og{color:var(--ink);font-weight:600}
+.flinks{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-size:16px}.flinks a{color:var(--soft);padding:6px 0}.flinks a:hover{color:var(--ink)}
+
+/* premio di buca: toast */
+.toast{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;align-items:center;gap:14px;padding:14px 18px 14px 14px;border-radius:16px;
+  background:rgba(8,32,25,.92);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.9);transform:translateY(140%);opacity:0;transition:transform .5s cubic-bezier(.2,.9,.3,1.2),opacity .4s}
+.toast.show{transform:none;opacity:1}
+.toast .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#1A1404;background:linear-gradient(135deg,var(--sun),#F2A93B)}
+.toast small{display:block;font:500 10px/1.3 var(--mono);letter-spacing:.14em;color:var(--sun)}
+.toast b{font-weight:600;font-size:15px}
+
+/* comparsa */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}
+
+@media (max-width:1200px){.hole{display:none}.links{gap:16px}}
+@media (max-width:1000px){
+  .links{display:none}.hero,.day,.course{grid-template-columns:1fr}
+  .stage{justify-self:center;max-width:460px;height:600px}.p-front{right:20px}.p-back{right:auto;left:0}
+  .bento,.princ,.comm,.pains,.case{grid-template-columns:1fr}.ba{grid-template-columns:1fr}.dim{min-height:0}
+  .office{grid-template-columns:1fr}.track{grid-template-columns:1fr 1fr;row-gap:40px}.tl{display:none}
+  .contact{grid-template-columns:1fr;padding:32px}.cstage{height:600px;max-width:560px;margin:0 auto;width:100%}
+  .dayph{height:640px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 18px}section{padding:84px 0}.hero{padding-top:108px;min-height:0}
+  .nav{gap:8px}.nav .btn{padding:9px 14px}.nav .btn .lg{display:none}.nav .acc{display:none}.nav .btn .sm{display:inline}.links{display:none}.by .txt{display:none}.nav .acc span{display:none}
+  h1{font-size:36px}.lead{font-size:17.5px}
+  .stage{height:560px}.phone{width:250px}.p-front{right:auto;left:50%;margin-left:-125px}.p-back{display:none}
+  .dist{gap:4px}.dist div{padding:6px;font-size:10px}.dist div i{display:none}.dist div b{font-size:12.5px}
+  .ringv{width:96px;height:96px;margin-top:-48px;left:0}.ringv .lv{font-size:19px}.holes{grid-template-columns:repeat(6,21px);gap:4px}.holes i{width:21px;height:21px;font-size:9px;border-radius:6px}
+  .qrb{left:62%}.bal{top:2%}
+  .chap .pg{display:none}.eyebrow{font-size:10.5px;letter-spacing:.1em}
+  .c1{right:auto;left:0;top:3%}.c2{left:auto;right:0;top:34%;bottom:auto}.c3{left:0;top:58%;bottom:auto}.hud .k{font-size:9px;letter-spacing:.1em}
+  .chip{font-size:12.5px;padding:9px 11px}.chip .ic{width:28px;height:28px}
+  .roles{grid-template-columns:1fr}.track{grid-template-columns:1fr}.fr{grid-template-columns:1fr}
+  .cstage{height:520px}.cstage .phone{width:200px}.cs1{left:0;top:40px}.cs2{left:50%;margin-left:-100px}.cs3{left:auto;right:0;top:70px}
+  .dayph{height:560px}.dayph .phone{width:260px;margin-left:-130px}
+  .offph{min-height:600px}.contact{padding:22px}form{padding:20px}
+  .toast{left:12px;right:12px;bottom:12px}
+  .pilot{align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="topo" aria-hidden="true"></canvas><div class="aurora"></div><div class="grid-bg"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD851"/><stop offset="1" stop-color="#2BB673"/></linearGradient>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V3"/><path d="M6 4h11l-2.5 4L17 12H6"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h12v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14" r="1.2"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M10 17h4M12 14v3M8 21h8"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></symbol>
+<symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.3"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor"/></symbol>
+<symbol id="i-paper" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 15v2c0 1.7 2.7 3 6 3s6-1.3 6-3v-5c0-1.7-2.7-3-6-3"/></symbol>
+<symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 8c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 13c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 18c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16V9l2-4h10l2 4v7"/><path d="M3 16h18v2H3zM7 18.5v1.5M17 18.5v1.5M5 11h14"/></symbol>
+<symbol id="i-tablet" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+<symbol id="i-face" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 10v1M15 10v1M12 10v3h-1M9.5 15.5a3.5 3.5 0 0 0 5 0"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-tennis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5c3 3 3 10 0 13M18.5 5.5c-3 3-3 10 0 13"/></symbol>
+</defs>
+</svg>
+
+<header><div class="wrap"><nav class="nav" aria-label="Principale">
+  <a class="brand" href="#top" aria-label="GolfGroove, inizio pagina"><img src="img/golfgroove-icon.webp" alt=""><b>Golf<span>Groove</span></b></a>
+  <div class="links"><a href="#prodotto">Prodotto</a><a href="#giornata">Il socio</a><a href="#campo">Il campo</a><a href="#segreteria">Segreteria</a></div>
+  <div class="hole" aria-hidden="true"><svg class="i flag"><use href="#i-flag"/></svg><span id="holeN">BUCA 1</span><span style="color:var(--dim)">/ 18</span><div class="bar"><i id="holebar"></i></div></div>
+  <a class="by" href="https://www.fingroove.it" rel="noopener" aria-label="Di FinGroove: vai a fingroove.it"><span class="txt">di</span><span class="fg"><img src="img/fingroove.png" alt="FinGroove"></span></a>
+  <a class="acc" href="https://sandbox.fingroove.it/accesso?da=golfgroove&amp;uso=demo" rel="noopener"><svg class="i"><use href="#i-play"/></svg><span>Prova la piattaforma</span></a>
+  <a class="btn p" href="#contatti"><span class="lg">Richiedi la demo</span><span class="sm">Demo</span></a>
+</nav></div></header>
+
+<main id="top">
+<div class="wrap">
+<section class="hero" aria-labelledby="h-hero">
+  <div>
+    <span class="eyebrow rv"><span class="live"></span>GOLFGROOVE · LA PIATTAFORMA DEL CIRCOLO</span>
+    <h1 id="h-hero" class="rv d1">Il circolo che fa giocare di più,<br><span class="grad">e che si gestisce in un solo posto.</span></h1>
+    <p class="lead rv d2">L'app dei soci, il saldo del circolo e le gare in un'unica piattaforma. Più gare, più soci attivi, meno lavoro in segreteria, e ogni euro speso al circolo che ritorna al circolo.</p>
+    <div class="cta rv d2"><a class="btn p" href="#contatti">Prova con il marchio del tuo circolo</a><a class="btn g" href="#prodotto">Guarda come funziona</a></div>
+    <div class="pilot rv d2"><span class="crest"><img src="img/circolo-pilota.webp" alt="Golf Club Genova Sant'Anna"></span><div><small>CIRCOLO PILOTA · STAGIONE 2027</small><b>Golf Club Genova Sant'Anna</b></div></div>
+  </div>
+  <div class="stage rv d1" aria-label="L'app GolfGroove: la buca 2 con il video del drone e la home del socio">
+    <div class="phone p-back"><div class="scr"><img src="img/app-home.webp" alt="Home dell'app: handicap, saldo, punti e prossima gara" loading="eager"></div></div>
+    <div class="phone p-front"><span class="notch"></span><div class="scr">
+      <video src="video/buca2.mp4" poster="img/buca2.webp" autoplay muted loop playsinline aria-label="Video del drone sulla buca 2"></video>
+      <div class="hud">
+        <div class="top"><span class="tagm"><span class="live" style="width:6px;height:6px"></span>LIVE</span></div>
+        <div class="k">PERCORSO MARE · BUCA 2 DI 9</div>
+        <div class="t"><b>2</b><span><em>Par 3</em>HCP 4 · tra le più difficili</span></div>
+        <div class="dist"><div><i style="background:#fff"></i><span><b>213 m</b><br>Bianco</span></div><div class="on"><i style="background:#FFE600"></i><span><b>182 m</b><br>Giallo</span></div><div><i style="background:#E53935"></i><span><b>132 m</b><br>Rosso</span></div></div>
+      </div>
+    </div></div>
+    <div class="chip c1"><span class="ic" style="background:rgba(1,191,168,.16);color:var(--fin)"><svg class="i"><use href="#i-qr"/></svg></span><div><small>GolfPay · caffè al bar</small><b>Pagato con il QR</b></div></div>
+    <div class="chip c2"><span class="ic" style="background:rgba(43,182,115,.16);color:var(--fair2)"><svg class="i"><use href="#i-check"/></svg></span><div><small>Gara di domenica</small><b>Confermata · 09:40</b></div></div>
+    <div class="chip c3"><span class="ic" style="background:rgba(255,216,81,.16);color:var(--sun)"><svg class="i"><use href="#i-trophy"/></svg></span><div><small>Premio di buca</small><b>Buca 7 · netto</b></div></div>
+  </div>
+</section>
+</div>
+
+<div class="ticker" aria-hidden="true"><div class="row" id="tick"></div></div>
+
+<section id="oggi" aria-labelledby="h-oggi"><div class="wrap">
+  <div class="kicker rv">01 · IL CIRCOLO OGGI</div>
+  <h2 id="h-oggi" class="rv">Il campo è pieno nelle gare importanti,<br><em>il resto della settimana molto meno.</em></h2>
+  <p class="sub rv">Ogni circolo ha la sua storia, ma i nodi si somigliano: lo sentiamo dalle segreterie e dai consigli direttivi.</p>
+  <div class="pains">
+    <div class="pain rv"><div class="ic"><svg class="i"><use href="#i-users"/></svg></div><b>Soci poco attivi</b><span>Molti soci giocano solo le gare principali. Per gli altri giorni manca un motivo in più per venire al circolo.</span></div>
+    <div class="pain rv d1"><div class="ic"><svg class="i"><use href="#i-paper"/></svg></div><b>Segreteria sommersa</b><span>Iscrizioni al telefono e su WhatsApp, fogli, tagliandi dei pacchetti gara, «hai visto il mio messaggio?».</span></div>
+    <div class="pain rv d2"><div class="ic"><svg class="i"><use href="#i-coins"/></svg></div><b>Incassi sparsi</b><span>Contanti, POS, gettoni e chiavette del campo pratica: a fine giornata la cassa si quadra a mano.</span></div>
+  </div>
+  <div class="ba">
+    <div class="side rv"><div class="tag">PRIMA</div><ul>
+      <li><svg class="i"><use href="#i-x"/></svg>Ci si iscrive alle gare al telefono, e poi si richiama per sapere se è andata</li>
+      <li><svg class="i"><use href="#i-x"/></svg>I pacchetti gara sono tagliandi di carta che si dimenticano a casa</li>
+      <li><svg class="i"><use href="#i-x"/></svg>Al campo pratica servono gettoni e la segreteria aperta</li>
+      <li><svg class="i"><use href="#i-x"/></svg>Gli avvisi partono via SMS, a pagamento, e non tutti li leggono</li>
+      <li><svg class="i"><use href="#i-x"/></svg>Classifiche e premi si scoprono sulla bacheca, a fine stagione</li>
+    </ul></div>
+    <div class="side after rv d1"><div class="tag"><svg class="i" style="width:14px;height:14px"><use href="#i-flag"/></svg>CON GOLFGROOVE</div><ul>
+      <li><svg class="i"><use href="#i-check"/></svg>Iscrizione dall'app con la fascia oraria e una nota anche vocale; la conferma arriva da sola</li>
+      <li><svg class="i"><use href="#i-check"/></svg>Voucher gara nel telefono, che si scalano all'iscrizione</li>
+      <li><svg class="i"><use href="#i-check"/></svg>Un QR per tutto il circolo: segreteria, bar, campo pratica, piscina</li>
+      <li><svg class="i"><use href="#i-check"/></svg>Avvisi nell'app e su WhatsApp, l'SMS solo come ultima scelta</li>
+      <li><svg class="i"><use href="#i-check"/></svg>Punti, livelli e premi di buca in tempo reale, dopo ogni gara</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="prodotto" style="padding-top:40px" aria-labelledby="h-prod"><div class="wrap">
+  <div class="kicker rv">02 · UNA PIATTAFORMA, TRE PARTI</div>
+  <h2 id="h-prod" class="rv">Quello che il socio usa ogni giorno,<br><em>e che la segreteria non deve più rincorrere.</em></h2>
+  <p class="sub rv">Le tre parti lavorano insieme: un'iscrizione si paga dal saldo, un pagamento dà punti, un premio si spende al bar del circolo.</p>
+  <div class="bento">
+    <article class="dim cA rv" data-badge="0">
+      <div class="tag"><i></i>L'APP DEI SOCI</div>
+      <h3>Il circolo in tasca</h3>
+      <p>Una sola app negli store, con dentro il marchio del circolo: si entra con la tessera federale e il cellulare.</p>
+      <div class="viz"><div class="mph"><div class="row1"><i></i><b></b></div><div class="tiles"><i class="on"></i><i></i><i></i><i></i><i class="on" style="animation-delay:-1.5s"></i><i></i></div><div class="bar"><i></i><i></i><i class="q"></i><i></i><i></i></div></div>
+        <span class="pin" style="left:2%;top:18%">TEE TIME · 09:10</span><span class="pin" style="right:0;top:52%">HCP 18,4 ▾ 0,3</span></div>
+      <ul><li><svg class="i"><use href="#i-clock"/></svg>Partenze, iscrizioni alle gare, handicap e risultati</li><li><svg class="i"><use href="#i-video"/></svg>Video drone delle buche e caddie virtuale</li><li><svg class="i"><use href="#i-waves"/></svg>Piscina, golf car, campo pratica, lezioni con i maestri</li></ul>
+    </article>
+    <article class="dim cP rv d1" data-badge="1">
+      <div class="tag"><i></i>GOLFPAY · IL SALDO DEL CIRCOLO</div>
+      <h3>Un QR per tutto</h3>
+      <p>Il socio ricarica il saldo con un bonifico istantaneo o in segreteria e paga con il QR, al circolo e nei locali convenzionati.</p>
+      <div class="viz"><div class="bal">SALDO<b>286,25 €</b></div><div class="wave"></div><div class="wave"></div><div class="wave"></div>
+        <div class="qrb"><svg viewBox="0 0 21 21" shape-rendering="crispEdges"><path fill="#0B2E27" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM8 0h2v2H8zM11 1h2v2h-2zM8 4h3v2H8zM9 8h3v3H9zM13 8h2v2h-2zM0 8h2v2H0zM3 9h3v2H3zM16 8h3v2h-3zM8 13h2v3H8zM11 12h3v2h-3zM15 12h2v3h-2zM18 11h3v2h-3zM11 16h2v2h-2zM14 16h3v2h-3zM9 18h2v3H9zM12 19h3v2h-3zM17 19h4v2h-4zM19 15h2v2h-2z"/></svg></div>
+        <div class="okpay">✓ PAGATO · BAR</div></div>
+      <ul><li><svg class="i"><use href="#i-wallet"/></svg>Credito prepagato da spendere al circolo, senza interessi</li><li><svg class="i"><use href="#i-check"/></svg>Il saldo sale solo quando i soldi arrivano davvero</li><li><svg class="i"><use href="#i-shield"/></svg>Sopra i 50 € il socio conferma con il volto o l'impronta</li></ul>
+    </article>
+    <article class="dim cG rv d2" data-badge="2">
+      <div class="tag"><i></i>GARE ED ENGAGEMENT</div>
+      <h3>Ogni buca conta</h3>
+      <p>Punti per chi partecipa, premi a ogni buca e giochi leggeri che fanno tornare in campo anche chi non vince mai.</p>
+      <div class="viz"><div class="ringv"><svg viewBox="0 0 124 124"><circle class="bgc" cx="62" cy="62" r="52"/><circle class="fgc" cx="62" cy="62" r="52"/></svg><div class="lv"><div><small>LIVELLO</small>Oro</div></div></div>
+        <div class="holes" id="holes" aria-hidden="true"></div></div>
+      <ul><li><svg class="i"><use href="#i-trophy"/></svg>Premi a ogni buca, lordo e netto: a parità vince l'handicap più alto</li><li><svg class="i"><use href="#i-star"/></svg>Regola della settimana e Fantagara, solo a punti</li><li><svg class="i"><use href="#i-gift"/></svg>Catalogo premi del circolo e dei partner</li></ul>
+    </article>
+  </div>
+</div></section>
+
+<section id="giornata" style="padding-top:40px" aria-labelledby="h-day"><div class="wrap">
+  <div class="kicker rv">03 · LA GIORNATA DEL SOCIO</div>
+  <h2 id="h-day" class="rv">Una domenica al circolo,<br><em>tutta dal telefono.</em></h2>
+  <div class="day">
+    <div class="dsteps" id="dsteps">
+      <button class="dstep on rv" data-i="0"><span class="n">1</span><span><b>Prenota la partenza</b><span>Sceglie giorno e orario liberi, aggiunge la golf car e la paga dal saldo.</span><span class="st">TEE 1 · 09:10 · CAR PRENOTATA</span></span></button>
+      <button class="dstep rv d1" data-i="1"><span class="n">2</span><span><b>Si iscrive alla gara</b><span>Indica la fascia oraria preferita, i compagni e una nota anche a voce. La segreteria conferma e il messaggio parte da solo.</span><span class="st">ISCRIZIONE · PRESA IN CARICO</span></span></button>
+      <button class="dstep rv d1" data-i="2"><span class="n">3</span><span><b>Paga con il QR</b><span>Caffè, gettoni del campo pratica, piscina, pro shop: un QR che cambia ogni 30 secondi.</span><span class="st">GOLFPAY · CAFFÈ AL BAR · PAGATO</span></span></button>
+      <button class="dstep rv d2" data-i="3"><span class="n">4</span><span><b>Riceve i punti</b><span>Per la partecipazione, i premi di buca, la regola della settimana. Li spende nel catalogo del circolo.</span><span class="st">+2.000 PUNTI · LIVELLO ARGENTO</span></span></button>
+    </div>
+    <div class="dayph rv d1" aria-live="polite">
+      <div class="phone"><span class="notch"></span><div class="scr" id="dayscr">
+        <img class="on" src="img/app-prenota.webp" alt="Prenotazione della partenza" loading="lazy">
+        <img src="img/app-iscrizione-challenge-1.webp" alt="Iscrizione alla gara con fascia oraria e nota vocale" loading="lazy">
+        <img src="img/app-paga.webp" alt="Il QR per pagare con il saldo" loading="lazy">
+        <img src="img/app-premi.webp" alt="Punti, livello e catalogo premi" loading="lazy">
+      </div></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="campo" style="padding-top:40px" aria-labelledby="h-campo"><div class="wrap">
+  <div class="course">
+    <div>
+      <div class="kicker rv" style="color:var(--sun)">04 · IL CAMPO IN TASCA</div>
+      <h2 id="h-campo" class="rv">Ogni buca si vede prima,<br><em>e si gioca meglio.</em></h2>
+      <p class="sub rv">Il socio e l'ospite che viene da fuori hanno la ricognizione del campo nel telefono, senza cercare video in rete.</p>
+      <div class="feat">
+        <div class="ft rv"><div class="ic"><svg class="i"><use href="#i-video"/></svg></div><div><b>Il video del drone, buca per buca</b><span>Le 18 buche riprese dall'alto, con par, difficoltà e lunghezza.</span></div></div>
+        <div class="ft rv d1"><div class="ic"><svg class="i"><use href="#i-flag"/></svg></div><div><b>Le distanze dal proprio tee</b><span>Bianco, giallo, verde, blu, rosso, arancio: il socio sceglie il suo una volta.</span></div></div>
+        <div class="ft rv d2"><div class="ic"><svg class="i"><use href="#i-wind"/></svg></div><div><b>Il caddie virtuale</b><span>Conosce le distanze dei bastoni del socio e il vento del momento, e suggerisce il colpo.</span></div></div>
+      </div>
+    </div>
+    <div class="cstage rv d1" aria-label="Tre buche del circolo pilota riprese dal drone">
+      <div class="phone cs1"><div class="scr"><video data-lazy src="video/buca13.mp4" poster="img/buca13.webp" muted loop playsinline aria-label="Buca 13"></video><div class="hud"><div class="k">BUCA 13</div><div class="t" style="margin-bottom:0"><b style="font-size:40px">13</b><span><em>Par 4</em></span></div></div></div></div>
+      <div class="phone cs2"><span class="notch"></span><div class="scr"><img src="img/app-buca-2.webp" alt="Scheda della buca con distanze per tee e caddie virtuale" loading="lazy"></div></div>
+      <div class="phone cs3"><div class="scr"><video data-lazy src="video/buca17.mp4" poster="img/buca17.webp" muted loop playsinline aria-label="Buca 17"></video><div class="hud"><div class="k">BUCA 17</div><div class="t" style="margin-bottom:0"><b style="font-size:40px">17</b><span><em>Par 3</em></span></div></div></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="segreteria" style="padding-top:40px" aria-labelledby="h-seg"><div class="wrap">
+  <div class="kicker rv">05 · LA SEGRETERIA</div>
+  <h2 id="h-seg" class="rv">Meno telefonate,<br><em>più tempo per i soci.</em></h2>
+  <p class="sub rv">Ogni ruolo ha la sua vista: vede solo la sua parte e fa solo il suo lavoro. I permessi li decide il circolo.</p>
+  <div class="office">
+    <div class="roles">
+      <div class="role rv" style="--c:var(--fair2)"><span class="tag">SEGRETERIA</span><b>Iscrizioni in un tocco</b><span>Le richieste arrivano già complete. «Presa in carico» e «confermata» partono con i testi del circolo; se un'iscrizione aspetta troppo, arriva un promemoria.</span><span class="st"><svg class="i" style="width:14px;height:14px"><use href="#i-check"/></svg>3 DA CONFERMARE · LA PIÙ VECCHIA DA 5 ORE</span></div>
+      <div class="role rv d1" style="--c:var(--fin)"><span class="tag">CASSA E SALDO</span><b>Ricariche che si riconoscono da sole</b><span>Ogni socio ha la sua causale per il bonifico: quando i soldi arrivano, il saldo sale. Ricevute e chiusura di cassa sono già in ordine.</span><span class="st"><svg class="i" style="width:14px;height:14px"><use href="#i-wallet"/></svg>RICARICA ACCREDITATA · 100,00 €</span></div>
+      <div class="role rv" style="--c:var(--tech)"><span class="tag">BAGNINO · CADDIE MASTER</span><b>Piscina e golf car</b><span>Il bagnino legge il QR e scala carnet e stagionali, con l'affollamento in tempo reale. Il caddie master vede car e partenze del giorno.</span><span class="st"><svg class="i" style="width:14px;height:14px"><use href="#i-waves"/></svg>38 / 80 LETTINI</span></div>
+      <div class="role rv d1" style="--c:var(--sun)"><span class="tag">TABLET ALL'INGRESSO</span><b>Ospiti registrati in un minuto</b><span>Chi arriva da fuori si registra da solo e accetta la privacy in digitale. Il socio che ha cambiato numero riceve qui il suo codice d'accesso.</span><span class="st"><svg class="i" style="width:14px;height:14px"><use href="#i-tablet"/></svg>PRIVACY FIRMATA · CONSERVATA DAL CIRCOLO</span></div>
+    </div>
+    <div class="offph rv d2">
+      <div class="phone"><span class="notch"></span><div class="scr"><img src="img/app-staff-iscrizioni.webp" alt="La vista della segreteria: iscrizioni da confermare" loading="lazy"></div></div>
+      <div class="note"><b>Niente parte da solo senza una regola del circolo.</b> I testi dei messaggi li scrive la segreteria, una volta.</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="presidi" style="padding-top:40px" aria-labelledby="h-pre"><div class="wrap">
+  <div class="kicker rv" style="color:var(--sun)">06 · I PRESIDI</div>
+  <h2 id="h-pre" class="rv">Semplice per il socio,<br><em>in ordine per il circolo.</em></h2>
+  <div class="princ">
+    <div class="pr rv" style="--c:var(--fair2)"><div class="ic"><svg class="i"><use href="#i-shield"/></svg></div><b>Consensi uno per uno</b><span>Il socio sceglie classifiche, foto, offerte e posizione, e li cambia quando vuole. Ogni scelta resta registrata con data e ora.</span></div>
+    <div class="pr rv d1" style="--c:var(--sun)"><div class="ic"><svg class="i"><use href="#i-gift"/></svg></div><b>Premi in regola</b><span>Raccolte punti, giochi e premi seguono il DPR 430/2001. La Fantagara e la regola della settimana si giocano solo a punti, mai con denaro.</span></div>
+    <div class="pr rv d2" style="--c:var(--fin)"><div class="ic"><svg class="i"><use href="#i-wallet"/></svg></div><b>Il saldo non dà interessi</b><span>È credito prepagato da spendere al circolo e nel suo circuito: non è un conto e non produce interessi.</span></div>
+    <div class="pr rv" style="--c:var(--fair2)"><div class="ic"><svg class="i"><use href="#i-pin"/></svg></div><b>Posizione solo se il socio la attiva</b><span>Distanze dal green e chilometri a piedi solo con il consenso, e si spengono con un tocco. Gioco, non controllo.</span></div>
+    <div class="pr rv d1" style="--c:var(--tech)"><div class="ic"><svg class="i"><use href="#i-lock"/></svg></div><b>I dati sono del circolo</b><span>Il circolo resta titolare dei dati dei suoi soci; FinGroove li tratta per suo conto. Agli sponsor arrivano solo numeri aggregati.</span></div>
+    <div class="pr rv d2" style="--c:var(--fair2)"><div class="ic"><svg class="i"><use href="#i-face"/></svg></div><b>Niente password da ricordare</b><span>Si entra con tessera e cellulare e un codice su WhatsApp; dalla volta dopo bastano il volto o l'impronta.</span></div>
+  </div>
+</div></section>
+
+<section id="metodo" style="padding-top:40px" aria-labelledby="h-met"><div class="wrap">
+  <div class="kicker rv" style="color:var(--mar)">07 · COME LAVORIAMO</div>
+  <h2 id="h-met" class="rv">Si parte da qualcosa da toccare,<br><em>non da cento slide.</em></h2>
+  <p class="sub rv">Lo stesso metodo di FinGroove: il circolo vede subito la sua app, poi la misuriamo insieme su un pilota.</p>
+  <div class="track rv" id="track">
+    <div class="tl"><i id="tlfill"></i></div>
+    <div class="st2" style="--nc:var(--fair)"><div class="n">1</div><b>Ascolto</b><span>Segreteria, direzione e maestri: come lavora oggi il circolo, cosa serve davvero.</span></div>
+    <div class="st2" style="--nc:var(--fin)"><div class="n">2</div><b>Prototipo</b><span>L'app con il marchio del circolo, i suoi percorsi e le sue gare, da provare in poche settimane.</span></div>
+    <div class="st2 key" style="--nc:var(--sun)"><div class="n">3</div><b>Pilota</b><span>La segreteria e un gruppo di soci, con i risultati misurati gara dopo gara.</span></div>
+    <div class="st2" style="--nc:var(--mar)"><div class="n">4</div><b>Estensione</b><span>Tutti i soci, nuovi servizi ogni due settimane, i locali del territorio nel circuito.</span></div>
+  </div>
+  <div class="case">
+    <div class="cs rv">
+      <span class="crest"><img src="img/circolo-pilota.webp" alt="Golf Club Genova Sant'Anna" loading="lazy"></span>
+      <div class="tag">IL CIRCOLO PILOTA</div>
+      <h3>Golf Club Genova Sant'Anna</h3>
+      <p>Due percorsi, Mare e Monti, e un circolo che vive tutto l'anno tra golf, piscina e ristorante. La prima app GolfGroove è la sua: costruita con la segreteria, provata dai soci nella stagione 2027.</p>
+    </div>
+    <div class="cs prop rv d1" id="proposta">
+      <div class="tag">GUARDA UNA PROPOSTA</div>
+      <h3>La tua proposta, da sfogliare come l'app.</h3>
+      <p>Per ogni circolo prepariamo un percorso breve, con un link personale:</p>
+      <div class="chap" id="chap">
+        <div><em>01</em>Il circolo che fa giocare di più<span class="pg"><i></i></span></div>
+        <div><em>02</em>L'app, schermata per schermata<span class="pg"><i></i></span></div>
+        <div><em>03</em>Il saldo e i pagamenti<span class="pg"><i></i></span></div>
+        <div><em>04</em>Gare, punti e premi<span class="pg"><i></i></span></div>
+        <div><em>05</em>Il prossimo passo, con una data<span class="pg"><i></i></span></div>
+      </div>
+      <a class="btn p" href="#contatti">Chiedi la proposta per il tuo circolo</a>
+      <p class="pv"><b>Cosa registriamo:</b> solo i capitoli letti e i video visti, per preparare il prossimo incontro. Lo scriviamo nella proposta stessa.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="sport" style="padding-top:40px" aria-labelledby="h-sport"><div class="wrap">
+  <div class="kicker rv" style="color:var(--tech)">08 · NON SOLO GOLF</div>
+  <h2 id="h-sport" class="rv">La stessa giornata,<br><em>in ogni società sportiva.</em></h2>
+  <p class="sub rv">Prenotare, pagare con un saldo, giocare e prendere punti: GolfGroove nasce sulla piattaforma di FinGroove, che porta la stessa esperienza in altri sport e associazioni.</p>
+  <div class="comm">
+    <article class="tile rv" style="--c:var(--sun)">
+      <div class="art"><svg viewBox="0 0 500 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="tn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D3A2C"/><stop offset="1" stop-color="#06180F"/></linearGradient></defs>
+        <rect width="500" height="430" fill="url(#tn)"/>
+        <g fill="none" stroke="rgba(238,246,241,.55)" stroke-width="2" transform="translate(250 230) scale(1 .52) rotate(0)"><rect x="-170" y="-260" width="340" height="520"/><path d="M-130 -260v520M130 -260v520M-130 -120h260M-130 120h260M0 -120v240"/></g>
+        <path d="M60 212 H440" stroke="#EEF6F1" stroke-width="3" opacity=".8"/>
+        <circle r="9" fill="#FFD851"><animateMotion dur="3.2s" repeatCount="indefinite" path="M120 300 Q250 120 380 180 Q250 240 120 300"/></circle>
+      </svg></div>
+      <div class="tag">TENNIS E PADEL</div>
+      <h3>Campi prenotati, partite pagate.</h3>
+      <p>Prenotazione del campo con i compagni, quota divisa dal saldo, tornei sociali con classifica e premi degli sponsor.</p>
+      <div class="pills"><span>Prenotazioni</span><span>Tornei</span><span>Lezioni</span><span>Classifiche</span></div>
+    </article>
+    <article class="tile rv d1" style="--c:var(--fin)">
+      <div class="art"><svg viewBox="0 0 500 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="pw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B3B44"/><stop offset="1" stop-color="#061A1E"/></linearGradient></defs>
+        <rect width="500" height="430" fill="url(#pw)"/>
+        <g fill="none" stroke="rgba(1,191,168,.5)" stroke-width="2"><path d="M0 140 C60 120 120 160 180 140 S300 120 360 140 S460 160 500 140"><animate attributeName="d" dur="5s" repeatCount="indefinite" values="M0 140 C60 120 120 160 180 140 S300 120 360 140 S460 160 500 140;M0 140 C60 160 120 120 180 140 S300 160 360 140 S460 120 500 140;M0 140 C60 120 120 160 180 140 S300 120 360 140 S460 160 500 140"/></path><path d="M0 190 C60 170 120 210 180 190 S300 170 360 190 S460 210 500 190" opacity=".6"/><path d="M0 240 C60 220 120 260 180 240 S300 220 360 240 S460 260 500 240" opacity=".4"/></g>
+        <g stroke="rgba(238,246,241,.35)" stroke-width="2"><path d="M60 300h380M60 340h380"/></g>
+      </svg></div>
+      <div class="tag">PISCINE E CENTRI SPORTIVI</div>
+      <h3>Ingressi con un QR.</h3>
+      <p>Carnet e abbonamenti nel telefono, affollamento in tempo reale, corsi e lezioni pagati dal saldo.</p>
+      <div class="pills"><span>Carnet</span><span>Abbonamenti</span><span>Corsi</span><span>Affollamento</span></div>
+    </article>
+    <article class="tile rv d2" style="--c:var(--mar)">
+      <div class="art"><svg viewBox="0 0 500 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="as" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A1A12"/><stop offset=".6" stop-color="#0E1D17"/><stop offset="1" stop-color="#06120D"/></linearGradient></defs>
+        <rect width="500" height="430" fill="url(#as)"/>
+        <g fill="none" stroke-width="2"><ellipse cx="250" cy="210" rx="210" ry="110" stroke="rgba(253,103,65,.35)"/><ellipse cx="250" cy="210" rx="160" ry="80" stroke="rgba(255,216,81,.25)"/></g>
+        <circle r="6" fill="#FD6741"><animateMotion dur="6s" repeatCount="indefinite" path="M40 210 a210 110 0 1 0 420 0 a210 110 0 1 0 -420 0"/></circle>
+        <g fill="rgba(255,255,255,.07)"><rect x="200" y="160" width="28" height="80" rx="6"/><rect x="236" y="140" width="28" height="100" rx="6"/><rect x="272" y="180" width="28" height="60" rx="6"/></g>
+        <rect x="236" y="140" width="28" height="100" rx="6" fill="none" stroke="#FFD851" stroke-opacity=".6"/>
+      </svg></div>
+      <div class="tag">ASSOCIAZIONI SPORTIVE</div>
+      <h3>Soci, quote ed eventi.</h3>
+      <p>Quote associative dal saldo, iscrizioni agli eventi, sfide tra soci e un catalogo premi con gli sponsor del territorio.</p>
+      <div class="pills"><span>Quote</span><span>Eventi</span><span>Sfide</span><span>Sponsor</span></div>
+    </article>
+  </div>
+  <div class="more rv"><span>Gestisci un'altra società sportiva o una community? Su fingroove.it trovi gli altri verticali e il nostro modo di lavorare.</span><a class="btn g" href="https://www.fingroove.it/#community" rel="noopener">Vai a FinGroove<svg class="i" style="width:18px;height:18px"><use href="#i-arrow"/></svg></a></div>
+</div></section>
+
+<section id="contatti" style="padding-top:40px" aria-labelledby="h-con"><div class="wrap">
+  <div class="contact">
+    <div>
+      <div class="kicker rv">LA DEMO</div>
+      <h2 id="h-con" class="rv">Prova GolfGroove<br><em>con il marchio del tuo circolo.</em></h2>
+      <p class="sub rv">Raccontaci il tuo circolo: ti mostriamo l'app con il tuo stemma, i tuoi percorsi e le tue gare, e fissiamo insieme il primo incontro.</p>
+      <div class="cards rv d1">
+        <a class="ci" href="mailto:info@fingroove.it?subject=GolfGroove%20%C2%B7%20richiesta%20di%20demo"><span class="ic"><svg class="i"><use href="#i-mail"/></svg></span><div><small>EMAIL</small><b>info@fingroove.it</b></div></a>
+        <a class="ci" href="https://sandbox.fingroove.it/accesso?da=golfgroove&amp;uso=demo" rel="noopener"><span class="ic" style="background:rgba(1,191,168,.12);color:var(--fin)"><svg class="i"><use href="#i-play"/></svg></span><div><small>PROVA LA PIATTAFORMA</small><b>Un ambiente con dati di esempio, su richiesta</b></div></a>
+        <a class="ci" href="https://www.fingroove.it" rel="noopener"><span class="ic" style="background:rgba(255,255,255,.08);color:var(--ink)"><svg class="i"><use href="#i-arrow"/></svg></span><div><small>DI FINGROOVE</small><b>Pagamenti, fedeltà e tecnologia · fingroove.it</b></div></a>
+      </div>
+    </div>
+    <form id="demo" class="rv d1" novalidate aria-labelledby="h-con">
+      <div class="fr">
+        <label>Circolo<input name="circolo" required autocomplete="organization" placeholder="Nome del circolo"></label>
+        <label>Ruolo<select name="ruolo"><option>Presidente</option><option>Consiglio direttivo</option><option>Direttore</option><option>Segreteria</option><option>Circuito di più circoli</option><option>Altro</option></select></label>
+      </div>
+      <div class="fr">
+        <label>Nome e cognome<input name="nome" required autocomplete="name"></label>
+        <label>Email o telefono<input name="contatto" required autocomplete="email" placeholder="Come ti ricontattiamo"></label>
+      </div>
+      <label>Quando sentirci<select name="quando"><option>Questa settimana</option><option>Entro un mese</option><option>Prima della prossima stagione</option></select></label>
+      <label>Messaggio (facoltativo)<textarea name="messaggio" placeholder="Quanti soci, cosa vorreste migliorare per primo…"></textarea></label>
+      <button class="btn p" type="submit">Prepara la richiesta</button>
+      <p class="sent" id="sent" role="status">Abbiamo preparato l'email con i tuoi dati: inviala dal tuo programma di posta.</p>
+      <p class="fnote">Il modulo prepara un'email a info@fingroove.it: il sito non salva i tuoi dati.</p>
+    </form>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="eco"><span><i style="background:var(--fin)"></i>Fin</span><b>+</b><span><i style="background:var(--mar)"></i>Mar</span><b>+</b><span><i style="background:var(--tech)"></i>Tech</span><b>=</b><span class="og">OneGroove</span></div>
+  <span class="flinks"><a href="#prodotto">Il prodotto</a><a href="#metodo">Come lavoriamo</a><a href="#contatti">Richiedi la demo</a><a href="https://sandbox.fingroove.it/accesso?da=golfgroove-footer&amp;uso=demo" rel="noopener">Prova la piattaforma</a><a href="https://www.fingroove.it" rel="noopener">fingroove.it</a><a href="mailto:info@fingroove.it">info@fingroove.it</a></span>
+  <span>GolfGroove è una soluzione di FinGroove · © 2026 FinGroove S.r.l. Società Benefit · Via Visconti di Modrone 28, 20122 Milano · C.F. e P.IVA 12850510962 · REA MI-2688021 · Capitale sociale € 10.000 i.v. · PEC fingroove@legalmail.it</span>
+</div></footer>
+
+<div class="toast" id="toast" aria-hidden="true"><span class="ic"><svg class="i"><use href="#i-trophy"/></svg></span><div><small id="tk">PREMIO DI BUCA</small><b id="tt">L'app dei soci</b></div></div>
+
+<script>
+(function(){
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ticker */
+var words=['TEE TIME','ISCRIZIONI ALLE GARE','HANDICAP','VIDEO DRONE','CADDIE VIRTUALE','GOLFPAY','QR','RICARICHE','PISCINA','GOLF CAR','CAMPO PRATICA','LEZIONI','PUNTI E LIVELLI','PREMI DI BUCA','FANTAGARA','REGOLA DELLA SETTIMANA'];
+var t=document.getElementById('tick'),h='';for(var k=0;k<2;k++)words.forEach(function(w){h+='<span>'+w+'</span>'});t.innerHTML=h;
+
+/* linee di dislivello che si muovono piano */
+var cv=document.getElementById('topo'),cx=cv.getContext('2d'),W,H,dpr=Math.min(devicePixelRatio||1,2),tt0=0;
+function size(){W=cv.width=innerWidth*dpr;H=cv.height=innerHeight*dpr}
+size();addEventListener('resize',size);
+function topo(ts){cx.clearRect(0,0,W,H);var n=16,ph=ts*0.00004;
+  for(var i=0;i<n;i++){var y0=H*(i+0.5)/n,amp=H*0.035*(1+0.5*Math.sin(i*1.7)),c=i%5===0?'255,216,81':'43,182,115';
+    cx.strokeStyle='rgba('+c+','+(i%5===0?0.10:0.13)+')';cx.lineWidth=dpr*(i%5===0?1.2:0.8);cx.beginPath();
+    for(var x=0;x<=W;x+=12*dpr){var u=x/W;var y=y0+amp*Math.sin(u*5.2+i*0.9+ph*6)+amp*0.6*Math.sin(u*11.3-i*0.5-ph*4)+amp*0.3*Math.sin(u*2.1+ph*3+i);x===0?cx.moveTo(x,y):cx.lineTo(x,y)}
+    cx.stroke()}
+  if(!reduce)requestAnimationFrame(topo)}
+requestAnimationFrame(topo);
+
+/* buche dei premi */
+var ho=document.getElementById('holes'),hh='';for(var b=1;b<=18;b++)hh+='<i style="animation-delay:'+(-b*0.5)+'s">'+b+'</i>';ho.innerHTML=hh;
+
+/* luce sulle card */
+document.querySelectorAll('.dim').forEach(function(c){
+  c.addEventListener('mousemove',function(e){var r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;c.style.setProperty('--mx',x+'px');c.style.setProperty('--my',y+'px');
+    if(!reduce)c.style.transform='perspective(900px) rotateY('+((x/r.width-.5)*5)+'deg) rotateX('+(-(y/r.height-.5)*5)+'deg)'});
+  c.addEventListener('mouseleave',function(){c.style.transform=''})});
+
+/* giornata del socio: passi e telefono */
+var ds=document.querySelectorAll('.dstep'),imgs=document.querySelectorAll('#dayscr img'),di=0,dtimer=null,manual=false;
+function setDay(i){di=i;ds.forEach(function(d,j){d.classList.toggle('on',j===i);d.setAttribute('aria-pressed',j===i?'true':'false')});imgs.forEach(function(im,j){im.classList.toggle('on',j===i)})}
+ds.forEach(function(d){d.addEventListener('click',function(){manual=true;setDay(+d.dataset.i)})});
+if(!reduce)dtimer=setInterval(function(){if(!manual)setDay((di+1)%4)},3800);
+setDay(0);
+
+/* come lavoriamo: stepper */
+var tr=document.getElementById('track'),sts=tr.querySelectorAll('.st2'),fill=document.getElementById('tlfill'),si=0;
+function stepp(){sts.forEach(function(n,i){n.classList.toggle('on',i<=si)});fill.style.width=(si/3*100)+'%';si=(si+1)%4}
+stepp();if(!reduce)setInterval(stepp,1600);
+
+/* proposta: capitoli che si riempiono */
+var chap=document.querySelectorAll('#chap .pg i');
+var co=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){chap.forEach(function(p,i){setTimeout(function(){p.style.width=(i<3?100:i===3?60:0)+'%'},reduce?0:350*i)});co.disconnect()}})},{threshold:.4});
+co.observe(document.getElementById('chap'));
+
+/* video del campo: partono solo quando si vedono */
+var vids=document.querySelectorAll('video[data-lazy]');
+var vo=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){if(!reduce){var p=v.play();if(p&&p.catch)p.catch(function(){})}}else v.pause()})},{threshold:.25});
+vids.forEach(function(v){vo.observe(v)});
+if(reduce)document.querySelectorAll('video[autoplay]').forEach(function(v){v.pause();v.removeAttribute('autoplay')});
+
+/* modulo: prepara l'email */
+var f=document.getElementById('demo');
+f.addEventListener('submit',function(e){e.preventDefault();var d=new FormData(f),ok=true;
+  ['circolo','nome','contatto'].forEach(function(k){var el=f.elements[k];var v=(d.get(k)||'').toString().trim();el.setAttribute('aria-invalid',v?'false':'true');if(!v){ok=false;el.style.borderColor='var(--mar)'}else el.style.borderColor=''});
+  if(!ok){f.querySelector('[aria-invalid=true]').focus();return}
+  var body='Circolo: '+d.get('circolo')+'\nRuolo: '+d.get('ruolo')+'\nNome: '+d.get('nome')+'\nContatto: '+d.get('contatto')+'\nQuando sentirci: '+d.get('quando')+'\n\n'+(d.get('messaggio')||'');
+  location.href='mailto:info@fingroove.it?subject='+encodeURIComponent('GolfGroove · richiesta di demo · '+d.get('circolo'))+'&body='+encodeURIComponent(body);
+  document.getElementById('sent').style.display='block'});
+
+/* comparsa + le buche del sito */
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+var names=['L\'app dei soci','GolfPay','Gare ed engagement'],got=[false,false,false],toast=document.getElementById('toast'),tt=document.getElementById('tt'),tk=document.getElementById('tk'),q=[],busy=false;
+function show(a,b){q.push([a,b]);if(!busy)next()}
+function next(){var it=q.shift();if(!it){busy=false;return}busy=true;tt.textContent=it[0];tk.textContent=it[1];toast.classList.add('show');
+  setTimeout(function(){toast.classList.remove('show');setTimeout(next,450)},2300)}
+var bo=new IntersectionObserver(function(es){es.forEach(function(e){var i=+e.target.dataset.badge;if(e.isIntersecting&&!got[i]){got[i]=true;show(names[i],'PREMIO DI BUCA · '+(i+1)+' DI 3');
+  if(got.every(Boolean))setTimeout(function(){show('Giro completato. Ci sentiamo?','TUTTE E TRE')},400)}})},{threshold:.55});
+document.querySelectorAll('[data-badge]').forEach(function(el){bo.observe(el)});
+var bar=document.getElementById('holebar'),hn=document.getElementById('holeN');
+addEventListener('scroll',function(){var p=Math.min(1,scrollY/(document.documentElement.scrollHeight-innerHeight));bar.style.width=(p*100)+'%';hn.textContent='BUCA '+(1+Math.floor(p*17.999))},{passive:true});
+})();
+</script>
+</body>
+</html>
